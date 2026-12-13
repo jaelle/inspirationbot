@@ -1,0 +1,17 @@
+/* Preserve the original minimal layout and coral accent, with readable controls. */
+body { font-size: 16px; color: #454545; }
+label { display: block; font-weight: 600; margin-top: 1em; }
+textarea, select, input[type="number"] { display: block; width: 100%; max-width: 100%; font: inherit; cursor: text; margin: .4em 0; border: 1px solid #aaa; line-height: 1.5; }
+select { cursor: pointer; min-height: 44px; }
+textarea { padding: .75em; resize: vertical; }
+button { font-size: .9em; letter-spacing: .025em; margin: .5em 0; color: #a53636; box-shadow: inset 0 0 0 2px #a53636; }
+a { color: #a53636; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #a53636; outline-offset: 3px; }
+::selection { background: #f9d8d8; }
+.settings { display: flex; gap: 24px; flex-wrap: wrap; }
+.settings label { flex: 1; min-width: 140px; }
+.model-note, .hint { color: #555; font-size: .95em; }
+.error { padding: 12px; background: #fff0f0; border: 1px solid #a53636; color: #842929; }
+.suggestion { background: #f4f4f4; }
+footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ccc; font-size: .9em; }
+@media(max-width:480px) { body { padding: 1em; } h1 { font-size: 2em; } .settings { gap: 0 16px; } button { width: 100%; white-space: normal; padding-inline: 1em; } }
