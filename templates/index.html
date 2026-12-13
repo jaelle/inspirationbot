@@ -1,47 +1,46 @@
-<html>
-    <head>
-        <title>InspirationBot</title>
-        <script src="/static/script.js"></script>
-        <link rel="stylesheet" type="text/css" href="static/minimal.css">
-        <link rel="stylesheet" type="text/css" href="static/minimal-inputs.css">
-    </head>
-    <body>
-        <h1>InspirationBot</h1>
-        <form action="#" method="GET">
-            1. choose a genre: 
-            <select name="genre">
-                <option value="mystery">Mystery</option>
-                <option value="young_adult_literature">Young Adult Literature</option>
-                <option value="fantasy">Fantasy</option>
-                <option value="crime_fiction">Crime Fiction</option>
-                <option value="science_fiction">Science Fiction</option>
-                <option value="historical_novel">Historical Novel</option>
-                <option value="speculative_fiction">Speculative Fiction</option>
-                <option value="childrens_literature">Children's Literature</option>
-                <option value="suspense">Suspense</option>
-                <option value="thriller">Thriller</option>
-            </select>
-
-            <br />
-            2. enter a prompt:<br />
-            <textarea style="width:600px;height:100px" name="prompt">{{prompt}}</textarea><br />
-            <input type="submit" value="Generate from Prompt" />
-
-        </form>
-
-        <h3>genre: {{genre}}</h3>
-
-        <div align="left">
-            <a href="#" onclick="copyText('sequence0')">Copy text</a><br /> 
-            <textarea id="sequence0" style="width:600px;border:1px solid #CCC;height:100px">{{generated_sequence0}} </textarea>
-            <br /><br />
-            <a href="#" onclick="copyText('sequence1')">Copy text</a><br />
-            <textarea id="sequence1" style="width:600px;border:1px solid #CCC;height:100px">{{generated_sequence1}} </textarea>
-            <br /><br />
-            <a href="#" onclick="copyText('sequence2')">Copy text</a><br />
-            <textarea id="sequence2" style="width:600px;border:1px solid #CCC;height:100px">{{generated_sequence2}} </textarea>
-            <br /><br />
-        
-        </div>
-    </body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>InspirationBot</title>
+  <link rel="icon" href="data:,">
+  <script src="{{ url_for('static',filename='script.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static',filename='minimal.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='minimal-inputs.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}">
+</head>
+<body>
+  <h1>InspirationBot</h1>
+  <p>Give your next story a starting point. Enter a prompt and let GPT-2 suggest what could happen next.</p>
+  <p class="model-note">{{ model_description }}.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form action="{{ url_for('home') }}" method="post" id="generation-form">
+    <label for="genre">Choose a genre</label>
+    <select id="genre" name="genre" {% if not genres %}disabled{% endif %}>
+      {% for tag,name in genres.items() %}<option value="{{ tag }}" {% if genre==tag %}selected{% endif %}>{{ name }}</option>{% else %}<option>Available with a genre-trained model</option>{% endfor %}
+    </select>
+    <label for="prompt">Enter a prompt</label>
+    <textarea id="prompt" name="prompt" rows="4" maxlength="2000" required>{{ prompt }}</textarea>
+    <div class="settings">
+      <label for="length">New tokens <input id="length" name="length" type="number" min="16" max="256" value="{{ length }}" required></label>
+      <label for="num_sequences">Suggestions <select id="num_sequences" name="num_sequences">{% for n in [1,2,3] %}<option value="{{ n }}" {% if count==n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+    </div>
+    <p class="hint">Tokens are pieces of words. Longer suggestions take more time, especially on a CPU. The first request may download the model.</p>
+    <button id="generate" type="submit">Generate from prompt</button>
+    <p id="generation-status" role="status" aria-live="polite"></p>
+  </form>
+  {% if results %}
+  <section aria-labelledby="suggestions-heading">
+    <h2 id="suggestions-heading">Your suggestions</h2>
+    {% for text in results %}
+    <label for="sequence{{ loop.index0 }}">Suggestion {{ loop.index }}</label>
+    <textarea class="suggestion" id="sequence{{ loop.index0 }}" rows="5" readonly>{{ text or '(The model ended this suggestion without a continuation. Try another prompt.)' }}</textarea>
+    <button type="button" data-copy="sequence{{ loop.index0 }}">Copy text</button>
+    {% endfor %}
+    <p id="copy-status" role="status" aria-live="polite"></p>
+  </section>
+  {% endif %}
+  <footer><p>Inspired by the original 2020 InspirationBot tutorial. Generated suggestions may be odd, biased, or echo existing text; treat them as material to edit.</p><a href="https://github.com/jaelle/inspirationbot">Code and tutorial</a></footer>
+</body>
 </html>
